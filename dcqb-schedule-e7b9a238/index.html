@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>QuillBacks 2027 Schedule Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: front-office working tool, plain and confident
+   IDEA: the pocket schedule card fans get, turned into a trade desk
+   PICTURE: the season calendar itself, weekend columns lit in sun yellow
+   COLOUR and TYPE: QuillBacks navy, sky blue, sun yellow, orange and red; Barlow Condensed + Barlow
+   LAYOUT: headline numbers, calendar, then trades, road trips and balance check */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1530);--ink:light-dark(#1B2653,#eef3ff);--mute:light-dark(#5b6486,#a9b3d6);--navy:#1B2653;--sky:#8ED0F5;--skyt:light-dark(#e3f4fd,#1d3156);--sun:#FFC845;--sunt:light-dark(#fff4d6,#3a3216);--org:#F58220;--red:#E5252C;--line:light-dark(#dde3f0,#2a3462);--card:light-dark(#f6f8fc,#151c3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:32px;margin-bottom:6px}
+.top{background:var(--navy);color:#fff}.top p{color:#cfe6f7;max-width:70ch;margin:10px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.kpi{background:rgba(255,255,255,.07);border-radius:12px;padding:12px 14px}.kpi .num{font-size:clamp(30px,4vw,40px);color:#fff}
+.kpi .lab{font-size:14px;color:#cfe6f7}.kpi .d{font-size:14px;font-weight:600;white-space:nowrap}.up{color:var(--sun)}.dn{color:#ff8b8f}.flat{color:#cfe6f7}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:10px 0 14px}.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.hd{font-family:"Barlow Condensed";font-weight:700;font-size:15px;text-align:center;padding:6px 0;border-radius:8px}.hd.we{background:var(--sun);color:var(--navy)}
+.c{min-height:66px;border-radius:9px;padding:6px 7px;font-size:13px;line-height:1.2;border:2px solid transparent;position:relative}
+.c.we{box-shadow:inset 0 -5px 0 var(--sun)}
+.c .dt{font-weight:600;opacity:.75}.c .op{font-family:"Barlow Condensed";font-weight:700;font-size:19px;margin-top:3px}
+.c.H{background:var(--navy);color:#fff}.c.A{background:var(--skyt);color:var(--ink)}.c.x{background:var(--card);color:var(--mute)}.c.e{background:none}
+button.c{font:inherit;text-align:left;cursor:pointer;width:100%}button.c:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.c.chg{border:2px dashed var(--red)}.c .tag{position:absolute;right:6px;top:5px;font-size:11px;font-weight:600;color:var(--red);background:#fff;border-radius:6px;padding:0 4px}
+.c .mi{font-size:11px;opacity:.8}
+.mo{grid-column:1/-1;font-family:"Barlow Condensed";font-weight:700;font-size:20px;margin:10px 0 2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--card)}
+.tr.dis{opacity:.5}.tr h3{margin:0;font-size:17px}.tr p{margin:3px 0 0;font-size:14px;color:var(--mute)}
+.tr .imp{font-size:14px;font-weight:600;margin-top:4px}.rec{font-size:12px;font-weight:600;background:var(--sun);color:var(--navy);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.tg{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;margin:2px 0}.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tg:checked{background:var(--org)}.tg:checked::after{left:21px}.tg:focus-visible{outline:3px solid var(--sky)}
+@media(prefers-reduced-motion:reduce){.tg::after{transition:none}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.b{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}.b.o{background:none;color:var(--ink);border-color:var(--line)}
+.trip{display:grid;grid-template-columns:72px minmax(0,1fr) 62px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.trip .r{font-weight:600}.trip .bar{height:8px;border-radius:4px;background:var(--sky);margin-top:4px}.trip .bar.long{background:var(--red)}
+.trip .m{text-align:right;font-weight:600;white-space:nowrap}.long-t{color:var(--red);font-size:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute)}
+.warn{color:var(--red);font-weight:600}.ok{color:var(--mute)}
+.note{font-size:14px;color:var(--mute);max-width:80ch}#copied{font-size:14px;color:var(--org);font-weight:600;align-self:center}
+@media(max-width:600px){.c{min-height:56px;padding:4px;font-size:11px}.c .op{font-size:15px}.c .tag{display:none}.c .mi{display:none}.hd{font-size:13px}}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}.tab{font:600 16px Barlow;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.tab[aria-current=page]{background:var(--sun);border-color:var(--sun);color:var(--navy)}
+.c.sel{outline:4px solid var(--org);outline-offset:1px}.c.x.swap{cursor:pointer}
+.hint{background:var(--sunt);border-radius:10px;padding:10px 14px;font-size:15px;margin:0 0 14px;min-height:44px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tr .b{min-height:40px;font-size:14px;padding:0 14px}.applied{font-size:13px;font-weight:600;color:var(--org)}
+[hidden]{display:none!important}
+</style></head><body>
+<header class="band top"><div class="wrap">
+<h1 id="headline"></h1>
+<p id="intro"></p>
+<nav class="tabs" aria-label="Views"><a class="tab" href="#current" id="tab-current">Current, per Tina</a><a class="tab" href="#planner" id="tab-planner">Play with it</a></nav>
+<div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2 id="calTitle">The season</h2>
+<div class="legend"><span><i class="sw" style="background:var(--navy)"></i>Home at Bison Field</span><span><i class="sw" style="background:var(--skyt);border:1px solid var(--line)"></i>Road game</span><span><i class="sw" style="background:var(--sun)"></i>Friday, Saturday, Sunday</span><span class="pl"><i class="sw" style="border:2px dashed var(--red)"></i>Changed from Tina's version</span></div>
+<div class="hint pl" id="hint"></div>
+<div class="cal" id="cal"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap grid2">
+<div class="pl">
+<h2>Suggested trades</h2>
+<p class="note">Each one swaps home and road dates with the same opponent, so both clubs keep the same number of home games. Applying all five recommended trades keeps us at a fair 18 weekend dates. The impact line shows what a trade would do to the calendar as it stands now.</p>
+<div class="btns"><button class="b" id="recBtn">Apply recommended five</button><button class="b o" id="undoBtn">Undo</button><button class="b o" id="resetBtn">Back to Tina's version</button><button class="b o" id="copyBtn">Copy change list</button><span id="copied"></span></div>
+<div id="trades"></div>
+</div>
+<div class="cur">
+<h2>What stands out</h2>
+<div class="note" id="notes"></div>
+</div>
+<div>
+<h2>Road trips</h2>
+<p class="note">Red bars are single drives over 300 miles. Kalamazoo and Battle Creek count as day trips, with the bus home after each game.</p>
+<div id="trips"></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+<div>
+<h2>Fairness check</h2>
+<p class="note">Home games per opponent. If a number changes from Tina's version, the other club gains or loses a home date and the league will likely say no.</p>
+<table><thead><tr><th>Opponent</th><th>Tina</th><th>Home now</th><th>Road now</th><th></th></tr></thead><tbody id="bal"></tbody></table>
+</div>
+<div>
+<h2>How the numbers work</h2>
+<p class="note">Mileage is estimated by road from city to city, with Wisconsin trips routed around the lake through Chicago. Bus hours assume about 55 mph with stops. For games more than 110 miles away the team stays overnight when the next game is also on the road and buses home after the last road game. Off days and the All-Star break are spent at home. Fair share of weekend dates is half of the 35 Friday, Saturday and Sunday game dates, so 17 or 18.</p>
+<p class="note">Source: DCQB SCHEDULE Google Sheet from Tina, read Nov 29 2026. Playoffs Aug 15 to 19 are not counted.</p>
+</div>
+</div></section>
+<script>
+{
+const RAW="5/28 FDL H;5/29 FDL H;5/30 KEN H;5/31 KEN H;6/1 TVC A;6/2 TVC A;6/3 RMD A;6/4 RMD A;6/5 KZO A;6/6 KZO H;6/7 OFF;6/8 BC H;6/9 BC H;6/10 RO H;6/11 RO H;6/12 RO A;6/13 RO A;6/14 OFF;6/15 KZO H;6/16 KZO A;6/17 MAD H;6/18 MAD H;6/19 KEN A;6/20 KEN A;6/21 FDL A;6/22 FDL A;6/23 TVC H;6/24 TVC H;6/25 KZO A;6/26 KZO H;6/27 BC A;6/28 BC A;6/29 RMD H;6/30 RMD H;7/1 BC A;7/2 BC A;7/3 TVC H;7/4 TVC H;7/5 OFF;7/6 RO A;7/7 RO A;7/8 RMD A;7/9 RMD A;7/10 KZO A;7/11 KZO A;7/12 OFF;7/13 ASB;7/14 ASB;7/15 ASB;7/16 BC H;7/17 BC H;7/18 TVC H;7/19 TVC H;7/20 BC A;7/21 BC A;7/22 KZO H;7/23 KZO H;7/24 KZO H;7/25 KZO A;7/26 RO H;7/27 RO H;7/28 RO A;7/29 RO A;7/30 TVC A;7/31 TVC A;8/1 BC H;8/2 BC H;8/3 MAD A;8/4 MAD A;8/5 TVC A;8/6 TVC A;8/7 RMD H;8/8 RMD H;8/9 RO H;8/10 RO H;8/11 RMD H;8/12 RMD H;8/13 RMD A;8/14 RMD A";
+const NAMES={FDL:"Fond du Lac Dock Spiders",KEN:"Kenosha Kingfish",TVC:"Traverse City Pit Spitters",RMD:"Richmond Flying Mummies",KZO:"Kalamazoo Growlers",BC:"Battle Creek Battle Jacks",RO:"Royal Oak Leprechauns",MAD:"Madison Mallards"};
+const MAT={"NB":{"NB":0,"KZO":80,"BC":105,"RO":205,"TVC":250,"RMD":200,"KEN":115,"FDL":230,"MAD":210},"KZO":{"NB":80,"KZO":0,"BC":26,"RO":153,"TVC":208,"RMD":212,"KEN":187,"FDL":290,"MAD":272},"BC":{"NB":105,"KZO":26,"BC":0,"RO":128,"TVC":208,"RMD":211,"KEN":211,"FDL":314,"MAD":296},"RO":{"NB":205,"KZO":153,"BC":128,"RO":0,"TVC":244,"RMD":250,"KEN":334,"FDL":437,"MAD":419},"TVC":{"NB":250,"KZO":208,"BC":208,"RO":244,"TVC":0,"RMD":418,"KEN":322,"FDL":425,"MAD":407},"RMD":{"NB":200,"KZO":212,"BC":211,"RO":250,"TVC":418,"RMD":0,"KEN":296,"FDL":400,"MAD":381},"KEN":{"NB":115,"KZO":187,"BC":211,"RO":334,"TVC":322,"RMD":296,"KEN":0,"FDL":107,"MAD":105},"FDL":{"NB":230,"KZO":290,"BC":314,"RO":437,"TVC":425,"RMD":400,"KEN":107,"FDL":0,"MAD":83},"MAD":{"NB":210,"KZO":272,"BC":296,"RO":419,"TVC":407,"RMD":381,"KEN":105,"FDL":83,"MAD":0}};
+const CITY={NB:"New Buffalo",KZO:"Kalamazoo",BC:"Battle Creek",RO:"Royal Oak",TVC:"Traverse City",RMD:"Richmond",KEN:"Kenosha",FDL:"Fond du Lac",MAD:"Madison"};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const G=RAW.split(";").map(t=>{const p=t.split(" ");const [m,d]=p[0].split("/").map(Number);const dt=new Date(2027,m-1,d);return {k:p[0],m,d,dt,wd:dt.getDay(),opp:p.length===3?p[1]:null,ha:p.length===3?p[2]:null,tag:p.length===2?p[1]:null}});
+const BYK=Object.fromEntries(G.map(g=>[g.k,g]));
+const TRADES=[
+{id:"ro",opp:"RO",rec:true,title:"Bring the Royal Oak weekend home",dates:["6/12","6/13","7/26","7/27"],why:"Thu to Sun 6/10 to 6/13 all at Bison Field. The Mon and Tue 7/26 and 7/27 games move to Royal Oak, joining 7/28 and 7/29 for one 4-game stay instead of two separate drives."},
+{id:"mad",opp:"MAD",rec:true,title:"Build one Wisconsin road trip",dates:["6/17","6/18","8/3","8/4"],why:"Madison joins Kenosha and Fond du Lac for one 6-game Wisconsin trip, 6/17 to 6/22. That removes the 407 mile August drive from Madison to Traverse City. Gives back the home Friday on 6/18."},
+{id:"tvc2",opp:"TVC",rec:true,title:"Turn early August into a homestand",dates:["8/5","8/6","7/18","7/19"],why:"Host Thu and Fri 8/5 and 8/6 and play Sun and Mon 7/18 and 7/19 in Traverse City. With the Madison trade, 8/1 to 8/10 becomes 10 straight home games and the second August trip north disappears. A Sunday for a Friday, so the weekend count does not change."},
+{id:"rmd1",opp:"RMD",rec:true,title:"Kill the Traverse City to Richmond drive",dates:["6/3","6/4","8/11","8/12"],why:"Removes the 418 mile overnight haul from Traverse City to Richmond in week one and adds a home Friday on 6/4. The Wed and Thu 8/11 and 8/12 games go on the road."},
+{id:"kzog",opp:"KZO",rec:true,title:"Give back an early Sunday to stay at 18",dates:["6/6","6/16"],why:"Play Sun 6/6 in Kalamazoo and host Wed 6/16 instead. After the trades above this keeps the weekend count at a fair 18, and it gives back an early June date rather than a peak summer one. Kalamazoo is a day trip either way."},
+{id:"rmd3",opp:"RMD",rec:false,title:"Weekend upgrade: host the last Richmond weekend",dates:["8/11","8/12","8/13","8/14"],why:"Host Fri and Sat 8/13 and 8/14 instead of Wed and Thu 8/11 and 8/12. Adds 2 weekend dates, so it needs 2 weekend dates given back somewhere else to stay fair."},
+{id:"tvc",opp:"TVC",rec:false,title:"Weekend upgrade: host Traverse City 7/30 and 7/31",dates:["7/30","7/31","6/23","6/24"],why:"Fri and Sat against the Pit Spitters at home in peak summer. Adds 2 weekend dates and puts the bus on a 425 mile drive from Fond du Lac to Traverse City in June."},
+{id:"kzo",opp:"KZO",rec:false,title:"Weekend upgrade: Kalamazoo before the All-Star break",dates:["7/10","7/11","7/22","7/23"],why:"Sat and Sun 7/10 and 7/11 at home in exchange for Thu and Fri 7/22 and 7/23 in Kalamazoo. Adds 1 weekend date."}];
+
+const CLEAN=G.map(g=>({opp:g.opp,ha:g.ha,tag:g.tag}));
+let P=CLEAN.map(x=>({...x})),hist=[],applied=new Set(),sel=null,view="current";
+const isWE=g=>g.wd===5||g.wd===6||g.wd===0;
+const S_of=arr=>G.map((g,i)=>({...g,opp:arr[i].opp,ha:arr[i].ha,tag:arr[i].tag,chg:arr[i].opp!==CLEAN[i].opp||arr[i].ha!==CLEAN[i].ha||arr[i].tag!==CLEAN[i].tag}));
+function model(S){let loc="NB",mi=0,nights=0,legs=[];S.forEach((g,i)=>{const tgt=g.ha==="A"?g.opp:"NB";if(tgt!==loc){legs.push({k:g.k,from:loc,to:tgt,mi:MAT[loc][tgt]});mi+=MAT[loc][tgt];loc=tgt}
+ if(g.ha==="A"){const n=S[i+1];if(MAT.NB[loc]<=110||!n||n.ha!=="A"){legs.push({k:g.k,from:loc,to:"NB",mi:MAT[loc].NB});mi+=MAT[loc].NB;loc="NB"}else nights++}});
+ const home=S.filter(g=>g.ha==="H");return {mi,nights,legs,hrs:mi/55,weH:home.filter(isWE).length,weAll:S.filter(g=>g.ha&&isWE(g)).length,home:home.length,long:legs.filter(l=>l.mi>300).length}}
+const BS=S_of(CLEAN),BASE=model(BS);
+const fmt=n=>n.toLocaleString("en-US");
+const IDX=Object.fromEntries(G.map((g,i)=>[g.k,i]));
+function delta(v,b,good,unit=""){const d=v-b;if(!d)return '<span class="d flat">same as Tina</span>';const better=good==="up"?d>0:d<0;return `<span class="d ${better?"up":"dn"}">${d>0?"+":"-"}${fmt(Math.abs(Math.round(d)))}${unit} vs Tina</span>`}
+function flipArr(arr,dates){const a=arr.map(x=>({...x}));dates.forEach(k=>{const x=a[IDX[k]];if(x.ha)x.ha=x.ha==="H"?"A":"H"});return a}
+function push(){hist.push({P:P.map(x=>({...x})),applied:new Set(applied)});if(hist.length>60)hist.shift()}
+function calHTML(S,R,interactive){
+ const out=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>`<div class="hd${i>=4?" we":""}">${d}</div>`);
+ const SK=Object.fromEntries(S.map(g=>[g.k,g]));let lastM=-1;
+ for(let d=new Date(2027,4,24);d<=new Date(2027,7,22);d.setDate(d.getDate()+1)){
+  const wd=(d.getDay()+6)%7;if(wd===0){const th=new Date(d);th.setDate(th.getDate()+3);const mm=Math.max(4,th.getMonth());if(mm!==lastM){out.push(`<div class="mo">${new Date(2027,mm,1).toLocaleString("en-US",{month:"long"})}</div>`);lastM=mm}}
+  const k=`${d.getMonth()+1}/${d.getDate()}`,g=SK[k],we=wd>=4?" we":"";
+  if(!g){const po=d>=new Date(2027,7,15)&&d<=new Date(2027,7,19);out.push(`<div class="c ${po?"x":"e"}${we}">${po?`<div class="dt">${k}</div><div class="op">Playoffs</div>`:""}</div>`);continue}
+  const ch=interactive&&g.chg?" chg":"",sl=sel===k?" sel":"";
+  if(g.tag==="ASB"){out.push(`<div class="c x${we}"><div class="dt">${k}</div><div class="op">All-Star</div></div>`);continue}
+  const leg=R.legs.find(l=>l.k===k&&l.to===g.opp);
+  const inner=g.ha?`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">${g.ha==="H"?"vs ":"@ "}${g.opp}</div>${leg?`<div class="mi">${leg.mi} mi bus</div>`:""}`:`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">Off</div>`;
+  const cls=g.ha?g.ha:"x";
+  out.push(interactive?`<button class="c ${cls}${we}${ch}${sl}" data-k="${k}" aria-label="${DAYS[g.wd]} ${k}, ${g.ha?(g.ha==="H"?"home vs ":"at ")+NAMES[g.opp]:"off day"}">${inner}</button>`:`<div class="c ${cls}${we}">${inner}</div>`)}
+ return out.join("")}
+function tripsHTML(R){const trips=[];let cur=null;R.legs.forEach(l=>{if(l.from==="NB"){cur={k:l.k,stops:[l.to],mi:l.mi,max:l.mi}}else{cur.mi+=l.mi;cur.max=Math.max(cur.max,l.mi);if(l.to!=="NB")cur.stops.push(l.to);else trips.push(cur)}});
+ const merged=[];trips.forEach(t=>{const p=merged[merged.length-1];const day=t.stops.length===1&&MAT.NB[t.stops[0]]<=110;if(day&&p&&p.day&&p.stops[0]===t.stops[0]){p.n++;p.mi+=t.mi}else merged.push({...t,day,n:1})});
+ const mx=Math.max(...merged.map(t=>t.mi));
+ return merged.map(t=>`<div class="trip"><div>${DAYS[BYK[t.k].wd]} ${t.k}</div><div><div class="r">${t.day?`${CITY[t.stops[0]]} day ${t.n>1?`trips x${t.n}`:"trip"}`:`New Buffalo to ${t.stops.map(c=>CITY[c]).join(" to ")} and back`} ${t.max>300?'<span class="long-t">long haul</span>':""}</div><div class="bar${t.max>300?" long":""}" style="width:${Math.max(4,t.mi/mx*100)}%"></div></div><div class="m">${fmt(t.mi)} mi</div></div>`).join("")}
+function balHTML(S){return Object.keys(NAMES).map(o=>{const ph=BS.filter(g=>g.opp===o&&g.ha==="H").length,nh=S.filter(g=>g.opp===o&&g.ha==="H").length,na=S.filter(g=>g.opp===o&&g.ha==="A").length;return `<tr><td>${NAMES[o]}</td><td>${ph}</td><td>${nh}</td><td>${na}</td><td>${nh===ph?'<span class="ok">Even</span>':`<span class="warn">${nh>ph?"+":""}${nh-ph} home</span>`}</td></tr>`}).join("")}
+function render(){
+ const cur=view==="current",S=cur?BS:S_of(P),R=cur?BASE:model(S);
+ document.querySelectorAll(".pl").forEach(e=>e.hidden=cur);document.querySelectorAll(".cur").forEach(e=>e.hidden=!cur);
+ document.getElementById("tab-current").setAttribute("aria-current",cur?"page":"false");document.getElementById("tab-planner").setAttribute("aria-current",cur?"false":"page");
+ const saved=BASE.mi-R.mi;
+ document.getElementById("headline").textContent=cur?`Current schedule, per Tina: 17 of 35 weekend dates at Bison Field`:R.weH>18?`${R.weH} weekend home dates is over the fair share of 18`:saved>0?`A fair ${R.weH} of ${R.weAll} weekend dates at home, with ${fmt(saved)} fewer bus miles`:`Play with it: ${R.weH} of ${R.weAll} weekend dates at home`;
+ document.getElementById("intro").textContent=cur?"The 2027 schedule exactly as Tina sent it, laid out as a season calendar. Nothing here is changed. Switch to Play with it to try trades.":"Tap a game, then tap the same game again to flip it home or away, or tap any other date to swap the two dates. Off days can be swapped too. Every number updates against Tina's version.";
+ document.getElementById("calTitle").textContent=cur?"The season as proposed":"Your version";
+ const K=[[R.weH+" of "+R.weAll,"Weekend home dates. Fair share is 17 or 18",cur?'<span class="d flat">Tina\'s version</span>':R.weH>18?'<span class="d dn">Over the fair share</span>':R.weH<17?'<span class="d dn">Under the fair share</span>':'<span class="d up">Within the fair share</span>'],[fmt(R.mi),"Bus miles, regular season",cur?"":delta(R.mi,BASE.mi,"down"," mi")],[Math.round(R.hrs),"Hours on the bus",cur?"":delta(R.hrs,BASE.hrs,"down"," hrs")],[R.nights,"Hotel nights",cur?"":delta(R.nights,BASE.nights,"down")],[R.long,"Drives over 300 miles",cur?"":delta(R.long,BASE.long,"down")],[R.home,"Home games",cur?"":delta(R.home,BASE.home,"up")]];
+ document.getElementById("kpis").innerHTML=K.map(k=>`<div class="kpi"><div class="num">${k[0]}</div><div class="lab">${k[1]}</div>${k[2]}</div>`).join("");
+ document.getElementById("cal").innerHTML=calHTML(S,R,!cur);
+ document.getElementById("trips").innerHTML=tripsHTML(R);
+ document.getElementById("bal").innerHTML=balHTML(S);
+ if(cur){const wa=BS.filter(g=>g.ha==="A"&&isWE(g));document.getElementById("notes").innerHTML=`<p>Opening weekend, Memorial Day and July 3 and 4 are home. Those are the dates to protect.</p><p>${wa.length} of the 35 weekend dates are on the road, including Sat and Sun 6/12 and 6/13 at Royal Oak, Fri and Sat 7/30 and 7/31 at Traverse City and Fri and Sat 8/13 and 8/14 at Richmond to close the season.</p><p>Two drives are over 400 miles: Traverse City to Richmond on 6/3 and Madison to Traverse City on 8/5. The bus goes to Traverse City twice in one week (7/30 and 8/5).</p><p>Royal Oak is visited twice in July (7/6 and 7/28), and Battle Creek is a day trip six times.</p>`;return}
+ document.getElementById("hint").innerHTML=sel?`<span><b>${DAYS[BYK[sel].wd]} ${sel}</b> selected. Tap it again to flip home or away, or tap another date to swap them.</span><button class="b o" id="cancelSel">Cancel</button>`:`<span>Tap a game to start. Changed dates get a red dashed outline.</span>`;
+ const cs=document.getElementById("cancelSel");if(cs)cs.onclick=()=>{sel=null;render()};
+ document.getElementById("trades").innerHTML=TRADES.map(t=>{const isOn=applied.has(t.id);const A=model(S_of(flipArr(P,t.dates)));const sg=isOn?-1:1,dw=(A.weH-R.weH)*sg,dm=(A.mi-R.mi)*sg;
+  return `<div class="tr"><div></div><div><h3>${t.title}${t.rec?'<span class="rec">Recommended</span>':""}</h3><p>${t.why}</p><div class="imp">${isOn?"This trade did: ":""}${dw>0?"+":dw<0?"-":""}${Math.abs(dw)} weekend home ${Math.abs(dw)===1?"date":"dates"}, ${dm>0?"+":dm<0?"-":""}${fmt(Math.abs(dm))} bus miles</div><div style="margin-top:8px">${isOn?'<span class="applied">Applied. Use Undo to take it back.</span>':`<button class="b o" data-t="${t.id}">Apply</button>`}</div></div></div>`}).join("");
+ try{localStorage.setItem("dcqb-plan2",JSON.stringify({P,applied:[...applied]}))}catch(e){}
+}
+function route(){view=location.hash==="#planner"?"planner":"current";sel=null;render()}
+window.addEventListener("hashchange",route);
+document.getElementById("cal").addEventListener("click",e=>{if(view!=="planner")return;const b=e.target.closest("button.c");if(!b)return;const k=b.dataset.k;
+ if(!sel){sel=k;render();return}
+ push();if(sel===k){const x=P[IDX[k]];if(x.ha)x.ha=x.ha==="H"?"A":"H"}else{const i=IDX[sel],j=IDX[k];[P[i],P[j]]=[P[j],P[i]]}
+ sel=null;applied.clear();render()});
+document.getElementById("trades").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;push();P=flipArr(P,TRADES.find(x=>x.id===t).dates);applied.add(t);render()});
+document.getElementById("recBtn").onclick=()=>{push();P=CLEAN.map(x=>({...x}));applied.clear();TRADES.filter(t=>t.rec).forEach(t=>{P=flipArr(P,t.dates);applied.add(t.id)});sel=null;render()};
+document.getElementById("undoBtn").onclick=()=>{const h=hist.pop();if(h){P=h.P;applied=h.applied}sel=null;render()};
+document.getElementById("resetBtn").onclick=()=>{push();P=CLEAN.map(x=>({...x}));applied.clear();sel=null;render()};
+document.getElementById("copyBtn").onclick=async()=>{const S=S_of(P),R=model(S);const lines=["Dune Coast QuillBacks - 2027 schedule change requests",""];
+ const lab=x=>x.ha?(x.ha==="H"?`home vs ${NAMES[x.opp]}`:`at ${NAMES[x.opp]}`):"off day";
+ G.forEach((g,i)=>{if(S[i].chg)lines.push(`${DAYS[g.wd]} ${g.k}: proposed ${lab(CLEAN[i])}, request ${lab(P[i])}`)});
+ if(lines.length===2)lines.push("No changes from the proposed schedule.");
+ lines.push("",`Every opponent keeps the same number of home games: ${balHTML(S).includes("warn")?"NO, check the fairness table":"yes"}. Weekend dates at home: ${R.weH} of ${R.weAll} (proposed ${BASE.weH}). Bus miles about ${fmt(R.mi)} (proposed ${fmt(BASE.mi)}).`);
+ const msg=document.getElementById("copied");try{await navigator.clipboard.writeText(lines.join("\n"));msg.textContent="Copied"}catch(e){msg.textContent="Copy blocked by the browser"}};
+try{const st=JSON.parse(localStorage.getItem("dcqb-plan2")||"null");if(st&&st.P&&st.P.length===P.length){P=st.P;applied=new Set(st.applied)}}catch(e){}
+route();
+}
+</script>
+</body></html>
