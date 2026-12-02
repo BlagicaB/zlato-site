@@ -121,7 +121,7 @@ const TRADES=[
 const CLEAN=G.map(g=>({opp:g.opp,ha:g.ha,tag:g.tag}));
 let P=CLEAN.map(x=>({...x})),hist=[],applied=new Set(),sel=null,view="current";
 const isWE=g=>g.wd===5||g.wd===6||g.wd===0;
-const OPEN_T={"5/28":"6:35 pm","5/29":"2:05 pm","5/30":"4:05 pm","5/31":"2:05 pm","6/10":"2:05 pm","7/3":"4:05 pm","7/4":"4:05 pm"},HOL={"5/30":"Holiday game","7/3":"Holiday game","7/4":"Holiday game"};
+const OPEN_T={"5/28":"6:35 pm","5/29":"2:05 pm","5/30":"6:35 pm","5/31":"2:05 pm","6/10":"2:05 pm","7/3":"4:05 pm","7/4":"4:05 pm"},HOL={"5/30":"Holiday game","7/3":"Holiday game","7/4":"Holiday game"};
 const gameTime=g=>g.ha!=="H"?"":OPEN_T[g.k]||(g.wd===0?"2:05 pm":"6:35 pm");
 const S_of=arr=>G.map((g,i)=>({...g,opp:arr[i].opp,ha:arr[i].ha,tag:arr[i].tag,chg:arr[i].opp!==CLEAN[i].opp||arr[i].ha!==CLEAN[i].ha||arr[i].tag!==CLEAN[i].tag}));
 function model(S){let loc="NB",mi=0,nights=0,legs=[];S.forEach((g,i)=>{const tgt=g.ha==="A"?g.opp:"NB";if(tgt!==loc){legs.push({k:g.k,from:loc,to:tgt,mi:MAT[loc][tgt]});mi+=MAT[loc][tgt];loc=tgt}
