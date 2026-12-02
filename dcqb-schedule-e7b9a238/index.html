@@ -30,6 +30,8 @@ h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:32px;margin-bottom:6px}
 button.c{font:inherit;text-align:left;cursor:pointer;width:100%}button.c:focus-visible{outline:3px solid var(--org);outline-offset:2px}
 .c.chg{border:2px dashed var(--red)}.c .tag{position:absolute;right:6px;top:5px;font-size:11px;font-weight:600;color:var(--red);background:#fff;border-radius:6px;padding:0 4px}
 .c .mi{font-size:11px;opacity:.8}
+.c .tm{font-size:12px;font-weight:600;margin-top:2px}.c.H .tm{color:var(--sun)}
+.c .hol{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:var(--org);color:#fff;border-radius:5px;padding:1px 5px;margin-top:3px}
 .mo{grid-column:1/-1;font-family:"Barlow Condensed";font-weight:700;font-size:20px;margin:10px 0 2px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;background:var(--card)}
@@ -45,7 +47,7 @@ button.c{font:inherit;text-align:left;cursor:pointer;width:100%}button.c:focus-v
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mute)}
 .warn{color:var(--red);font-weight:600}.ok{color:var(--mute)}
 .note{font-size:14px;color:var(--mute);max-width:80ch}#copied{font-size:14px;color:var(--org);font-weight:600;align-self:center}
-@media(max-width:600px){.c{min-height:56px;padding:4px;font-size:11px}.c .op{font-size:15px}.c .tag{display:none}.c .mi{display:none}.hd{font-size:13px}}
+@media(max-width:600px){.c{min-height:56px;padding:4px;font-size:11px}.c .op{font-size:15px}.c .tm{font-size:10px}.c .hol{font-size:8px;padding:0 3px}.c .tag{display:none}.c .mi{display:none}.hd{font-size:13px}}
 
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}.tab{font:600 16px Barlow;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.tab[aria-current=page]{background:var(--sun);border-color:var(--sun);color:var(--navy)}
 .c.sel{outline:4px solid var(--org);outline-offset:1px}.c.x.swap{cursor:pointer}
@@ -62,7 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 
 <section class="band"><div class="wrap">
 <h2 id="calTitle">The season</h2>
-<div class="legend"><span><i class="sw" style="background:var(--navy)"></i>Home at Bison Field</span><span><i class="sw" style="background:var(--skyt);border:1px solid var(--line)"></i>Road game</span><span><i class="sw" style="background:var(--sun)"></i>Friday, Saturday, Sunday</span><span class="pl"><i class="sw" style="border:2px dashed var(--red)"></i>Changed from Tina's version</span></div>
+<div class="legend"><span><i class="sw" style="background:var(--navy)"></i>Home at Bison Field</span><span><i class="sw" style="background:var(--skyt);border:1px solid var(--line)"></i>Road game</span><span><i class="sw" style="background:var(--sun)"></i>Friday, Saturday, Sunday</span><span>Home first pitch: Fri and Sat 6:35 pm, all other days 2:05 pm, opening weekend as set</span><span class="pl"><i class="sw" style="border:2px dashed var(--red)"></i>Changed from Tina's version</span></div>
 <div class="hint pl" id="hint"></div>
 <div class="cal" id="cal"></div>
 </div></section>
@@ -119,6 +121,8 @@ const TRADES=[
 const CLEAN=G.map(g=>({opp:g.opp,ha:g.ha,tag:g.tag}));
 let P=CLEAN.map(x=>({...x})),hist=[],applied=new Set(),sel=null,view="current";
 const isWE=g=>g.wd===5||g.wd===6||g.wd===0;
+const OPEN_T={"5/28":"6:35 pm","5/29":"2:05 pm","5/30":"4:05 pm","5/31":"2:05 pm"},HOL={"5/30":"Holiday game"};
+const gameTime=g=>g.ha!=="H"?"":OPEN_T[g.k]||(g.wd===5||g.wd===6?"6:35 pm":"2:05 pm");
 const S_of=arr=>G.map((g,i)=>({...g,opp:arr[i].opp,ha:arr[i].ha,tag:arr[i].tag,chg:arr[i].opp!==CLEAN[i].opp||arr[i].ha!==CLEAN[i].ha||arr[i].tag!==CLEAN[i].tag}));
 function model(S){let loc="NB",mi=0,nights=0,legs=[];S.forEach((g,i)=>{const tgt=g.ha==="A"?g.opp:"NB";if(tgt!==loc){legs.push({k:g.k,from:loc,to:tgt,mi:MAT[loc][tgt]});mi+=MAT[loc][tgt];loc=tgt}
  if(g.ha==="A"){const n=S[i+1];if(MAT.NB[loc]<=110||!n||n.ha!=="A"){legs.push({k:g.k,from:loc,to:"NB",mi:MAT[loc].NB});mi+=MAT[loc].NB;loc="NB"}else nights++}});
@@ -139,9 +143,9 @@ function calHTML(S,R,interactive){
   const ch=interactive&&g.chg?" chg":"",sl=sel===k?" sel":"";
   if(g.tag==="ASB"){out.push(`<div class="c x${we}"><div class="dt">${k}</div><div class="op">All-Star</div></div>`);continue}
   const leg=R.legs.find(l=>l.k===k&&l.to===g.opp);
-  const inner=g.ha?`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">${g.ha==="H"?"vs ":"@ "}${g.opp}</div>${leg?`<div class="mi">${leg.mi} mi bus</div>`:""}`:`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">Off</div>`;
+  const inner=g.ha?`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">${g.ha==="H"?"vs ":"@ "}${g.opp}</div>${g.ha==="H"?`<div class="tm">${gameTime(g)}</div>${HOL[k]?`<span class="hol">${HOL[k]}</span>`:""}`:""}${leg?`<div class="mi">${leg.mi} mi bus</div>`:""}`:`${ch?'<span class="tag">changed</span>':""}<div class="dt">${k}</div><div class="op">Off</div>`;
   const cls=g.ha?g.ha:"x";
-  out.push(interactive?`<button class="c ${cls}${we}${ch}${sl}" data-k="${k}" aria-label="${DAYS[g.wd]} ${k}, ${g.ha?(g.ha==="H"?"home vs ":"at ")+NAMES[g.opp]:"off day"}">${inner}</button>`:`<div class="c ${cls}${we}">${inner}</div>`)}
+  out.push(interactive?`<button class="c ${cls}${we}${ch}${sl}" data-k="${k}" aria-label="${DAYS[g.wd]} ${k}, ${g.ha?(g.ha==="H"?"home vs "+NAMES[g.opp]+", "+gameTime(g)+(HOL[k]?", "+HOL[k]:""):"at "+NAMES[g.opp]):"off day"}">${inner}</button>`:`<div class="c ${cls}${we}">${inner}</div>`)}
  return out.join("")}
 function tripsHTML(R){const trips=[];let cur=null;R.legs.forEach(l=>{if(l.from==="NB"){cur={k:l.k,stops:[l.to],mi:l.mi,max:l.mi}}else{cur.mi+=l.mi;cur.max=Math.max(cur.max,l.mi);if(l.to!=="NB")cur.stops.push(l.to);else trips.push(cur)}});
  const merged=[];trips.forEach(t=>{const p=merged[merged.length-1];const day=t.stops.length===1&&MAT.NB[t.stops[0]]<=110;if(day&&p&&p.day&&p.stops[0]===t.stops[0]){p.n++;p.mi+=t.mi}else merged.push({...t,day,n:1})});
