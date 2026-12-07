@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<title>Quill Crew Applicant Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a GM's scouting binder, quick to scan, confident
+   IDEA: the QuillBacks Inaugural Card Set, one trading card per applicant
+   PICTURE: the card grid itself, front shows the player, the stat line shows the rubric
+   COLOUR and TYPE: navy field, sky blue, red, orange, sun yellow; Barlow Condensed on Barlow
+   LAYOUT: navy header band with counts and filters, card grid, detail drawer */
+:root{color-scheme:light dark;--navy:#1B2653;--sky:#8ED0F5;--red:#E5252C;--orange:#F58220;--sun:#FFC845;
+--bg:light-dark(#eef6fc,#0f1530);--card:light-dark(#ffffff,#18204a);--ink:light-dark(#141a33,#eef2ff);--soft:light-dark(#5a6283,#a9b2d6);--line:light-dark(#d9e3f0,#2b3566)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+a{color:inherit}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 22px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:18px solid var(--red);opacity:.9}
+.top::before{content:"";position:absolute;right:40px;top:120px;width:140px;height:140px;border-radius:50%;background:var(--orange);opacity:.95}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.top h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:var(--sky);max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 14px}
+.stat b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif;color:var(--sun)}
+.stat span{font-size:13px;color:#d6e7f7}
+</style>
+<style>
+.lock{position:fixed;inset:0;z-index:50;background:var(--navy);display:grid;place-items:center;padding:20px}
+.lock form{background:#fff;color:#141a33;border-radius:18px;padding:28px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.lock h2{margin:0;font-size:32px;line-height:1.05;color:var(--navy)}
+.lock p{margin:0;color:#5a6283;font-size:15px}
+.lock input{height:48px;border:1px solid #c9d5e6;border-radius:10px;padding:0 14px;font-size:16px}
+.lock button{height:48px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 18px "Barlow Condensed",sans-serif;cursor:pointer}
+.lock .err{color:var(--red);font-weight:600;min-height:1.4em}
+.lock .stripe{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--red) 0 33%,var(--orange) 33% 66%,var(--sun) 66%)}
+</style>
+<div class="lock" id="lock"><form id="lf" autocomplete="off">
+<div class="stripe"></div><h2>Quill Crew applicants</h2><p>Dune Coast QuillBacks front office only. Enter the password to unlock.</p>
+<input id="pw" type="password" aria-label="Password" placeholder="Password" required>
+<button type="submit" id="go">Unlock</button><p class="err" id="err" role="alert"></p></form></div>
+<header class="top">
+  <div class="wrap">
+    <h1>Quill Crew applicant cards</h1>
+    <p>Every 2027 intern applicant in one deck, from Handshake and the traditional email route. Click a card for the full read.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar input,.bar select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font-size:16px}
+.bar input{flex:1 1 220px}
+.bar select{flex:0 1 auto}
+.count{font-size:14px;color:var(--soft);margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chip{height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--sky);color:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--sky);color:var(--navy)}}
+</style>
+<nav class="bar" aria-label="Filters">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search names, schools, experience" aria-label="Search">
+    <select id="via" aria-label="Applied via">
+      <option value="">All sources</option><option>Handshake</option><option>Email (traditional)</option><option>Both</option>
+    </select>
+    <select id="tier" aria-label="Tier">
+      <option value="">All tiers</option><option>A - Interview</option><option>B - Maybe</option><option>C - Pass</option><option>Not scored</option>
+    </select>
+    <select id="sort" aria-label="Sort">
+      <option value="score">Sort: highest score</option><option value="name">Sort: name</option><option value="track">Sort: track</option>
+    </select>
+    <span class="count" id="count"></span>
+    <div class="chips" id="tracks" role="group" aria-label="Track"></div>
+  </div>
+</nav>
+
+<style>
+.grid{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;border:6px solid var(--tc);box-shadow:0 2px 0 var(--line),0 10px 24px rgba(27,38,83,.08);display:flex;flex-direction:column;cursor:pointer;text-align:left;padding:0;color:var(--ink);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.chead{background:var(--tc);color:#fff;padding:10px 14px 12px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.chead .trk{font:700 13px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.score{background:#fff;color:var(--navy);border-radius:10px;min-width:54px;text-align:center;padding:4px 6px;font:800 24px/1 "Barlow Condensed",sans-serif}
+.score small{display:block;font:600 11px/1.2 Barlow,sans-serif;color:#5a6283}
+.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.name{font:800 26px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.school{font-size:14px;color:var(--soft);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.t-A{background:#d9f5df;color:#11602b}.t-B{background:#fff1c7;color:#7a5200}.t-C{background:#eceff5;color:#4a5372}.t-N{background:#e3f2fc;color:#1b4f7a}
+.v-H{background:#e3f2fc;color:#1b4f7a}.v-E{background:#ffe6d1;color:#8a3d00}.v-B{background:#efe3ff;color:#55288f}
+.flag{background:#ffe0e1;color:#9c1015}
+.exp{font-size:14px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.proj{font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.proj b{color:var(--soft);font-weight:600}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.mini i{display:block;height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden}
+.mini i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--tc)}
+.empty{grid-column:1/-1;text-align:center;color:var(--soft);padding:40px}
+</style>
+<main class="grid" id="grid" aria-live="polite"></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(15,21,48,.6)}
+.dh{background:var(--tc);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;gap:12px}
+.dh h2{margin:0;font-size:36px;line-height:1.05}
+.dh p{margin:4px 0 0;opacity:.9}
+.x{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:10px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:none}
+.db{padding:18px 20px 22px;display:grid;gap:16px}
+.db h3{margin:0 0 6px;font-size:18px;color:var(--soft)}
+.db p{margin:0}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.row .tr{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.row .tr i{display:block;height:100%;background:var(--tc)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.ko{display:flex;flex-wrap:wrap;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;font-size:14px}
+.kv dt{color:var(--soft)}.kv dd{margin:0}
+@media(max-width:520px){.row{grid-template-columns:110px 1fr 28px}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--soft)}
+</style>
+<dialog id="dlg" aria-labelledby="dname"></dialog>
+<p class="foot">Pulled from the Quill Crew Applicant Scorecard sheet on <span id="upd">-</span>. Refreshed every morning with new applicants. Scores are first-pass reads from Handshake profiles and emails. Score out of 30: role fit x3, customer-facing x2, proof of work x2, communication, sports interest and local tie x1. A is 24+, B is 18 to 23, C is under 18.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+const TC={"Sales + Ticketing":"#1B2653","Year-long Marketing + Social":"#0e7c86","Social Media + Content":"#c2185b","Promotions + Community":"#F58220","Hospitality":"#b8860b","Broadcast":"#E5252C","Undecided":"#6b7394"};
+const LBL=["Role fit","Customer-facing","Proof of work","Communication","Sports + events","Local tie"],W=[3,2,2,1,1,1];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function init(DATA){
+const P=DATA.applicants.map((r,i)=>{const sc=r.sc;const score=sc?sc.reduce((a,v,j)=>a+v*W[j],0):null;const tier=score==null?"Not scored":score>=24?"A - Interview":score>=18?"B - Maybe":"C - Pass";
+return{i,n:r.n,t:TC[r.t]?r.t:"Undecided",v:r.v,s:r.s||"Not listed",y:r.y||"Not listed",m:r.m||"Not listed",sc,score,tier,p:r.p||"None listed",pl:r.links||[],x:r.x||"",reel:r.reel,c:r.c,how:r.how,flags:r.flags||[]}});
+$("upd").textContent=DATA.updated||"";
+const tierCls=t=>"t-"+t[0], viaCls=v=>v==="Handshake"?"v-H":v==="Both"?"v-B":"v-E", viaTxt=v=>v==="Email (traditional)"?"Email":v;
+const st={q:"",via:"",tier:"",sort:"score",tracks:new Set()};
+try{const s=JSON.parse(localStorage.getItem("qc-filters")||"null");if(s){Object.assign(st,s,{tracks:new Set(s.tracks||[])})}}catch(e){}
+$("stats").innerHTML=[[P.length,"unique applicants"],[P.filter(p=>p.v!=="Email (traditional)").length,"on Handshake"],[P.filter(p=>p.v==="Email (traditional)").length,"email only"],[P.filter(p=>p.v==="Both").length,"applied both ways"],[P.filter(p=>p.tier[0]==="A").length,"in the interview tier"],[P.filter(p=>p.t==="Broadcast").length,"broadcast candidates"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+const tracks=Object.keys(TC);
+$("tracks").innerHTML=tracks.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="false">${esc(t)} <span style="opacity:.6">${P.filter(p=>p.t===t).length}</span></button>`).join("");
+function save(){try{localStorage.setItem("qc-filters",JSON.stringify({...st,tracks:[...st.tracks]}))}catch(e){}}
+function render(){
+  const q=st.q.toLowerCase();
+  let L=P.filter(p=>(!st.via||p.v===st.via)&&(!st.tier||p.tier===st.tier)&&(!st.tracks.size||st.tracks.has(p.t))&&(!q||[p.n,p.s,p.m,p.x,p.p,p.t].join(" ").toLowerCase().includes(q)));
+  L.sort(st.sort==="name"?(a,b)=>a.n.localeCompare(b.n):st.sort==="track"?(a,b)=>a.t.localeCompare(b.t)||(b.score??-1)-(a.score??-1):(a,b)=>(b.score??-1)-(a.score??-1)||a.n.localeCompare(b.n));
+  $("count").textContent=`Showing ${L.length} of ${P.length}`;
+  $("grid").innerHTML=L.length?L.map(p=>`<button class="card" type="button" data-i="${p.i}" style="--tc:${TC[p.t]}">
+    <div class="chead"><span class="trk">${esc(p.t)}</span><span class="score">${p.score??"-"}<small>${p.score==null?"unscored":"of 30"}</small></span></div>
+    <div class="cbody">
+      <h3 class="name">${esc(p.n)}</h3>
+      <p class="school">${esc(p.s)}${p.y!=="Not listed"?" · "+esc(p.y):""}</p>
+      <div class="tags"><span class="tag ${tierCls(p.tier)}">${esc(p.tier)}</span><span class="tag ${viaCls(p.v)}">${esc(viaTxt(p.v))}</span>${p.reel?'<span class="tag v-B">Reel</span>':""}${p.flags.map(f=>`<span class="tag flag">${esc(f)}</span>`).join("")}</div>
+      <p class="exp">${esc(p.x)}</p>
+      ${p.sc?`<div class="mini" aria-hidden="true">${p.sc.map(v=>`<i style="--w:${v/3*100}%"></i>`).join("")}</div>`:""}
+      <div class="proj"><b>Project:</b> ${esc(p.p)}</div>
+    </div></button>`).join(""):`<p class="empty">No applicants match these filters.</p>`;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",st.tracks.has(c.dataset.t)));
+  $("q").value=st.q;$("via").value=st.via;$("tier").value=st.tier;$("sort").value=st.sort;save();
+}
+function open(i){
+  const p=P[i],d=$("dlg");d.style.setProperty("--tc",TC[p.t]);
+  const links=[...(p.reel?[p.reel]:[]),...p.pl];
+  d.innerHTML=`<div class="dh"><div><h2 id="dname">${esc(p.n)}</h2><p>${esc(p.t)} · ${esc(p.tier)}${p.score!=null?" · "+p.score+" of 30":""}</p></div><button class="x" type="button" aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="tags"><span class="tag ${viaCls(p.v)}">Applied via ${esc(p.v)}</span>${p.flags.map(f=>`<span class="tag flag">${esc(f)}</span>`).join("")}</div>
+    <dl class="kv"><dt>School</dt><dd>${esc(p.s)}</dd><dt>Year</dt><dd>${esc(p.y)}</dd><dt>Major</dt><dd>${esc(p.m)}</dd>${p.c?`<dt>Contact</dt><dd>${esc(p.c)}</dd>`:""}${p.how?`<dt>How they came in</dt><dd>${esc(p.how)}</dd>`:""}</dl>
+    <div><h3>Experience</h3><p>${esc(p.x)}</p></div>
+    <div><h3>Project to point to</h3><p>${esc(p.p)}</p></div>
+    ${links.length?`<div><h3>Reel and links</h3><div class="links">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div></div>`:""}
+    <div><h3>Scorecard</h3>${p.sc?`<div class="rows">${p.sc.map((v,j)=>`<div class="row"><span>${LBL[j]} (x${W[j]})</span><span class="tr"><i style="width:${v/3*100}%"></i></span><b>${v}</b></div>`).join("")}</div>`:"<p>Not scored yet. Their email doesn't answer most of the rubric, so score after reviewing the reel.</p>"}</div>
+    <div><h3>Still to confirm</h3><div class="ko"><span class="tag t-N">Full summer?</span><span class="tag t-N">Nights + weekends?</span><span class="tag t-N">Can get to New Buffalo?</span></div></div>
+  </div>`;
+  d.querySelector(".x").onclick=()=>d.close();
+  d.showModal();
+}
+$("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(+c.dataset.i)});
+$("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")e.target.close()});
+$("tracks").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const t=c.dataset.t;st.tracks.has(t)?st.tracks.delete(t):st.tracks.add(t);render()});
+$("q").addEventListener("input",e=>{st.q=e.target.value;render()});
+["via","tier","sort"].forEach(k=>$(k).addEventListener("change",e=>{st[k]=e.target.value;render()}));
+render();
+}
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const r=await fetch("data.enc.json",{cache:"no-store"});if(!r.ok)throw new Error("load");
+  const e=await r.json();
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(e.salt),iterations:e.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(e.iv)},key,b64(e.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryOpen(pw,quiet){
+  $("go").disabled=true;$("go").textContent="Unlocking...";$("err").textContent="";
+  try{const d=await unlock(pw);try{sessionStorage.setItem("qc-pw",pw)}catch(x){}$("lock").remove();init(d)}
+  catch(x){try{sessionStorage.removeItem("qc-pw")}catch(y){}if(!quiet)$("err").textContent=x.message==="load"?"Couldn't load the data. Refresh and try again.":"That password didn't work.";$("go").disabled=false;$("go").textContent="Unlock"}
+}
+$("lf").addEventListener("submit",ev=>{ev.preventDefault();tryOpen($("pw").value)});
+try{const s=sessionStorage.getItem("qc-pw");if(s)tryOpen(s,true)}catch(x){}
+}
+</script>
+</body>
+</html>
