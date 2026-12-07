@@ -31,7 +31,8 @@ button,input,select{font:inherit}
 <style>
 .top{background:var(--navy);color:#fff;padding:clamp(24px,4vw,44px) max(5vw,16px) 22px;position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;border:18px solid var(--red);opacity:.9}
-.top::before{content:"";position:absolute;right:40px;top:120px;width:140px;height:140px;border-radius:50%;background:var(--orange);opacity:.95}
+.top::before{content:"";position:absolute;right:-50px;top:150px;width:120px;height:120px;border-radius:50%;background:var(--orange);opacity:.95}
+@media(max-width:1400px){.top::before,.top::after{opacity:.35}}
 .wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
 .top h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 .top p{margin:0;color:var(--sky);max-width:62ch}
@@ -69,7 +70,7 @@ button,input,select{font:inherit}
 <header class="top">
   <div class="wrap">
     <h1>Quill Crew applicant cards</h1>
-    <p>Every 2027 intern applicant in one deck, from Handshake and the traditional email route. Click a card for the full read.</p>
+    <p>Every 2027 intern applicant in one deck, from Handshake, the website Work With Us form and email. Click a card for the full read.</p>
     <div class="stats" id="stats"></div>
 <details class="how"><summary>How scoring works</summary><div class="hb">
 <p style="margin:0">Score = Role fit ×3 + Customer-facing ×2 + Proof of work ×2 + Communication + Sports interest + Local tie. Each is scored 1 to 3, so the top score is 30. <b>A</b> is 22 to 30, <b>B</b> is 18 to 21, <b>C</b> is under 18.</p>
@@ -96,7 +97,7 @@ button,input,select{font:inherit}
   <div class="wrap">
     <input id="q" type="search" placeholder="Search names, schools, experience" aria-label="Search">
     <select id="via" aria-label="Applied via">
-      <option value="">All sources</option><option>Handshake</option><option>Email (traditional)</option><option>Both</option>
+      <option value="">All sources</option><option>Handshake</option><option>Website form</option><option>Email (traditional)</option><option>Both</option>
     </select>
     <select id="tier" aria-label="Tier">
       <option value="">All tiers</option><option>A - Interview</option><option>B - Maybe</option><option>C - Pass</option><option>Not scored</option>
@@ -123,7 +124,10 @@ button,input,select{font:inherit}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .t-A{background:#d9f5df;color:#11602b}.t-B{background:#fff1c7;color:#7a5200}.t-C{background:#eceff5;color:#4a5372}.t-N{background:#e3f2fc;color:#1b4f7a}
-.v-H{background:#e3f2fc;color:#1b4f7a}.v-E{background:#ffe6d1;color:#8a3d00}.v-B{background:#efe3ff;color:#55288f}
+.v-H{background:#e3f2fc;color:#1b4f7a}.v-W{background:#d7f3f0;color:#0b5e57}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:48px;height:48px;border-radius:50%;border:2px solid #fff;object-fit:cover;flex:none;background:#fff;color:var(--navy);display:inline-grid;place-items:center;font:800 18px/1 "Barlow Condensed",sans-serif}
+.av.big{width:72px;height:72px;font-size:26px}.v-E{background:#ffe6d1;color:#8a3d00}.v-B{background:#efe3ff;color:#55288f}
 .flag{background:#ffe0e1;color:#9c1015}
 .exp{font-size:14px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .proj{font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
@@ -165,7 +169,7 @@ dialog::backdrop{background:rgba(15,21,48,.6)}
 {
 const $=id=>document.getElementById(id);
 
-const TC={"Sales + Ticketing":"#1B2653","Year-long Marketing + Social":"#0e7c86","Social Media + Content":"#c2185b","Promotions + Community":"#F58220","Hospitality":"#b8860b","Broadcast":"#E5252C","Undecided":"#6b7394"};
+const TC={"Sales + Ticketing":"#1B2653","Year-long Marketing + Social":"#0e7c86","Social Media + Content":"#c2185b","Promotions + Community":"#F58220","Hospitality":"#b8860b","Broadcast":"#E5252C","Game Day Operations":"#2e7d32","Undecided":"#6b7394"};
 
 const RUB=[["Has done this kind of work: sales or ticket office, a content account they ran, AV or broadcast crew, event or restaurant shifts","Related coursework or a club role in the area","Interest only"],["Has worked with the public: restaurant, retail, camps, front desk, phone sales","Some team or volunteer work with people","No people-facing experience yet"],["A real project they can point to and walk you through: portfolio, reel, social account they grew, campaign, event they ran or sales numbers","A class project or a result they describe but can't show","Nothing to point to"],["Clean resume, clear note, no typos","Fine but generic","Hard to read or has errors"],["Works or plays in sports, events or live entertainment","Fan or adjacent interest","None shown"],["From SW Michigan, NW Indiana or the Chicago area, or has housing nearby","Within a couple of hours","Would need full housing help"]];
 const LBL=["Role fit","Customer-facing","Proof of work","Communication","Sports + events","Local tie"],W=[3,2,2,1,1,1];
@@ -173,12 +177,14 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 document.getElementById("rubt").innerHTML=LBL.map((l,k)=>`<tr><td>${l}</td><td>x${W[k]}</td><td>${RUB[k][0]}</td><td>${RUB[k][1]}</td><td>${RUB[k][2]}</td></tr>`).join("");
 function init(DATA){
 const P=DATA.applicants.map((r,i)=>{const sc=r.sc;const score=sc?sc.reduce((a,v,j)=>a+v*W[j],0):null;const tier=score==null?"Not scored":score>=22?"A - Interview":score>=18?"B - Maybe":"C - Pass";
-return{i,n:r.n,t:TC[r.t]?r.t:"Undecided",v:r.v,s:r.s||"Not listed",y:r.y||"Not listed",m:r.m||"Not listed",sc,score,tier,p:r.p||"None listed",pl:r.links||[],x:r.x||"",reel:r.reel,c:r.c,how:r.how,flags:r.flags||[]}});
+return{i,n:r.n,t:TC[r.t]?r.t:"Undecided",v:r.v,s:r.s||"Not listed",y:r.y||"Not listed",m:r.m||"Not listed",sc,score,tier,p:r.p||"None listed",pl:r.links||[],x:r.x||"",reel:r.reel,c:r.c,how:r.how,flags:r.flags||[],photo:r.photo||null}});
 $("upd").textContent=DATA.updated||"";
-const tierCls=t=>"t-"+t[0], viaCls=v=>v==="Handshake"?"v-H":v==="Both"?"v-B":"v-E", viaTxt=v=>v==="Email (traditional)"?"Email":v;
+const tierCls=t=>"t-"+t[0], viaCls=v=>v==="Handshake"?"v-H":v==="Both"?"v-B":v==="Website form"?"v-W":"v-E", viaTxt=v=>v==="Email (traditional)"?"Email":v==="Website form"?"Website":v;
+const ini=n=>n.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
+const av=(p,cls)=>p.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)?`<img class="${cls}" src="${p.photo}" alt="">`:`<span class="${cls}" aria-hidden="true">${esc(ini(p.n))}</span>`;
 const st={q:"",via:"",tier:"",sort:"score",tracks:new Set()};
 try{const s=JSON.parse(localStorage.getItem("qc-filters")||"null");if(s){Object.assign(st,s,{tracks:new Set(s.tracks||[])})}}catch(e){}
-$("stats").innerHTML=[[P.length,"unique applicants"],[P.filter(p=>p.v!=="Email (traditional)").length,"on Handshake"],[P.filter(p=>p.v==="Email (traditional)").length,"email only"],[P.filter(p=>p.v==="Both").length,"applied both ways"],[P.filter(p=>p.tier[0]==="A").length,"in the interview tier"],[P.filter(p=>p.t==="Broadcast").length,"broadcast candidates"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+$("stats").innerHTML=[[P.length,"unique applicants"],[P.filter(p=>p.v==="Handshake"||p.v==="Both").length,"on Handshake"],[P.filter(p=>p.v==="Website form").length,"website form only"],[P.filter(p=>p.v==="Email (traditional)").length,"email only"],[P.filter(p=>p.v==="Both").length,"Handshake plus another way"],[P.filter(p=>p.tier[0]==="A").length,"in the interview tier"],[P.filter(p=>p.t==="Broadcast").length,"broadcast candidates"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 const tracks=Object.keys(TC);
 $("tracks").innerHTML=tracks.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="false">${esc(t)} <span style="opacity:.6">${P.filter(p=>p.t===t).length}</span></button>`).join("");
 function save(){try{localStorage.setItem("qc-filters",JSON.stringify({...st,tracks:[...st.tracks]}))}catch(e){}}
@@ -188,7 +194,7 @@ function render(){
   L.sort(st.sort==="name"?(a,b)=>a.n.localeCompare(b.n):st.sort==="track"?(a,b)=>a.t.localeCompare(b.t)||(b.score??-1)-(a.score??-1):(a,b)=>(b.score??-1)-(a.score??-1)||a.n.localeCompare(b.n));
   $("count").textContent=`Showing ${L.length} of ${P.length}`;
   $("grid").innerHTML=L.length?L.map(p=>`<button class="card" type="button" data-i="${p.i}" style="--tc:${TC[p.t]}">
-    <div class="chead"><span class="trk">${esc(p.t)}</span><span class="score">${p.score??"-"}<small>${p.score==null?"unscored":"of 30"}</small></span></div>
+    <div class="chead"><span class="who">${av(p,"av")}<span class="trk">${esc(p.t)}</span></span><span class="score">${p.score??"-"}<small>${p.score==null?"unscored":"of 30"}</small></span></div>
     <div class="cbody">
       <h3 class="name">${esc(p.n)}</h3>
       <p class="school">${esc(p.s)}${p.y!=="Not listed"?" · "+esc(p.y):""}</p>
@@ -203,7 +209,7 @@ function render(){
 function open(i){
   const p=P[i],d=$("dlg");d.style.setProperty("--tc",TC[p.t]);
   const links=[...(p.reel?[p.reel]:[]),...p.pl];
-  d.innerHTML=`<div class="dh"><div><h2 id="dname">${esc(p.n)}</h2><p>${esc(p.t)} · ${esc(p.tier)}${p.score!=null?" · "+p.score+" of 30":""}</p></div><button class="x" type="button" aria-label="Close">×</button></div>
+  d.innerHTML=`<div class="dh">${av(p,"av big")}<div style="flex:1"><h2 id="dname">${esc(p.n)}</h2><p>${esc(p.t)} · ${esc(p.tier)}${p.score!=null?" · "+p.score+" of 30":""}</p></div><button class="x" type="button" aria-label="Close">×</button></div>
   <div class="db">
     <div class="tags"><span class="tag ${viaCls(p.v)}">Applied via ${esc(p.v)}</span>${p.flags.map(f=>`<span class="tag flag">${esc(f)}</span>`).join("")}</div>
     <dl class="kv"><dt>School</dt><dd>${esc(p.s)}</dd><dt>Year</dt><dd>${esc(p.y)}</dd><dt>Major</dt><dd>${esc(p.m)}</dd>${p.c?`<dt>Contact</dt><dd>${esc(p.c)}</dd>`:""}${p.how?`<dt>How they came in</dt><dd>${esc(p.how)}</dd>`:""}</dl>
