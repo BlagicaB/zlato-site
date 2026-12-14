@@ -88,6 +88,11 @@ button,input,select{font:inherit}
 .bar select{flex:0 1 auto}
 .count{font-size:14px;color:var(--soft);margin-left:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chips[hidden]{display:none}
+.views{display:flex;gap:6px;width:100%;margin-bottom:4px}
+.view{height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 20px;cursor:pointer;font:800 20px/1 "Barlow Condensed",sans-serif}
+.view span{opacity:.6;font-weight:600;margin-left:4px}
+.view[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 .chip{height:36px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer;font-size:14px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 :root[data-theme=dark] .chip[aria-pressed=true]{background:var(--sky);color:var(--navy)}
@@ -95,6 +100,7 @@ button,input,select{font:inherit}
 </style>
 <nav class="bar" aria-label="Filters">
   <div class="wrap">
+    <div class="views" role="tablist" aria-label="Group"><button class="view" type="button" role="tab" data-v="interns" id="v-interns">Interns</button><button class="view" type="button" role="tab" data-v="broadcast" id="v-broadcast">Broadcast</button></div>
     <input id="q" type="search" placeholder="Search names, schools, experience" aria-label="Search">
     <select id="via" aria-label="Applied via">
       <option value="">All sources</option><option>Handshake</option><option>Website form</option><option>Email (traditional)</option><option>Both</option>
@@ -182,17 +188,29 @@ $("upd").textContent=DATA.updated||"";
 const tierCls=t=>"t-"+t[0], viaCls=v=>v==="Handshake"?"v-H":v==="Both"?"v-B":v==="Website form"?"v-W":"v-E", viaTxt=v=>v==="Email (traditional)"?"Email":v==="Website form"?"Website":v;
 const ini=n=>n.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
 const av=(p,cls)=>p.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)?`<img class="${cls}" src="${p.photo}" alt="">`:`<span class="${cls}" aria-hidden="true">${esc(ini(p.n))}</span>`;
-const st={q:"",via:"",tier:"",sort:"score",tracks:new Set()};
+const st={view:"interns",q:"",via:"",tier:"",sort:"score",tracks:new Set()};
 try{const s=JSON.parse(localStorage.getItem("qc-filters")||"null");if(s){Object.assign(st,s,{tracks:new Set(s.tracks||[])})}}catch(e){}
-$("stats").innerHTML=[[P.length,"unique applicants"],[P.filter(p=>p.v==="Handshake"||p.v==="Both").length,"on Handshake"],[P.filter(p=>p.v==="Website form").length,"website form only"],[P.filter(p=>p.v==="Email (traditional)").length,"email only"],[P.filter(p=>p.v==="Both").length,"Handshake plus another way"],[P.filter(p=>p.tier[0]==="A").length,"in the interview tier"],[P.filter(p=>p.t==="Broadcast").length,"broadcast candidates"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
-const tracks=Object.keys(TC);
+const isB=p=>p.t==="Broadcast";
+const pool=()=>P.filter(p=>st.view==="broadcast"?isB(p):!isB(p));
+function stats(L){
+  const hs=L.filter(p=>p.v==="Handshake"||p.v==="Both").length, a=L.filter(p=>p.tier[0]==="A").length;
+  const rows=st.view==="broadcast"
+   ?[[L.length,"broadcast candidates"],[L.filter(p=>p.reel).length,"with a reel linked"],[L.filter(p=>!p.reel).length,"still need a reel"],[hs,"on Handshake"],[L.filter(p=>p.v==="Email (traditional)").length,"email only"],[a,"in the interview tier"]]
+   :[[L.length,"intern applicants"],[hs,"on Handshake"],[L.filter(p=>p.v==="Website form").length,"website form only"],[L.filter(p=>p.v==="Email (traditional)").length,"email only"],[L.filter(p=>p.v==="Both").length,"Handshake plus another way"],[a,"in the interview tier"]];
+  $("stats").innerHTML=rows.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+const tracks=Object.keys(TC).filter(t=>t!=="Broadcast");st.tracks.delete("Broadcast");
 $("tracks").innerHTML=tracks.map(t=>`<button class="chip" type="button" data-t="${esc(t)}" aria-pressed="false">${esc(t)} <span style="opacity:.6">${P.filter(p=>p.t===t).length}</span></button>`).join("");
 function save(){try{localStorage.setItem("qc-filters",JSON.stringify({...st,tracks:[...st.tracks]}))}catch(e){}}
 function render(){
   const q=st.q.toLowerCase();
-  let L=P.filter(p=>(!st.via||p.v===st.via)&&(!st.tier||p.tier===st.tier)&&(!st.tracks.size||st.tracks.has(p.t))&&(!q||[p.n,p.s,p.m,p.x,p.p,p.t].join(" ").toLowerCase().includes(q)));
+  const PL=pool();stats(PL);
+  $("v-interns").innerHTML=`Interns<span>${P.filter(p=>!isB(p)).length}</span>`;$("v-broadcast").innerHTML=`Broadcast<span>${P.filter(isB).length}</span>`;
+  document.querySelectorAll(".view").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===st.view));
+  $("tracks").hidden=st.view==="broadcast";
+  let L=PL.filter(p=>(!st.via||p.v===st.via)&&(!st.tier||p.tier===st.tier)&&(st.view==="broadcast"||!st.tracks.size||st.tracks.has(p.t))&&(!q||[p.n,p.s,p.m,p.x,p.p,p.t].join(" ").toLowerCase().includes(q)));
   L.sort(st.sort==="name"?(a,b)=>a.n.localeCompare(b.n):st.sort==="track"?(a,b)=>a.t.localeCompare(b.t)||(b.score??-1)-(a.score??-1):(a,b)=>(b.score??-1)-(a.score??-1)||a.n.localeCompare(b.n));
-  $("count").textContent=`Showing ${L.length} of ${P.length}`;
+  $("count").textContent=`Showing ${L.length} of ${PL.length}`;
   $("grid").innerHTML=L.length?L.map(p=>`<button class="card" type="button" data-i="${p.i}" style="--tc:${TC[p.t]}">
     <div class="chead"><span class="who">${av(p,"av")}<span class="trk">${esc(p.t)}</span></span><span class="score">${p.score??"-"}<small>${p.score==null?"unscored":"of 30"}</small></span></div>
     <div class="cbody">
@@ -225,6 +243,7 @@ function open(i){
 $("grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(c)open(+c.dataset.i)});
 $("dlg").addEventListener("click",e=>{if(e.target.id==="dlg")e.target.close()});
 $("tracks").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const t=c.dataset.t;st.tracks.has(t)?st.tracks.delete(t):st.tracks.add(t);render()});
+document.querySelector(".views").addEventListener("click",e=>{const b=e.target.closest(".view");if(!b)return;st.view=b.dataset.v;render()});
 $("q").addEventListener("input",e=>{st.q=e.target.value;render()});
 ["via","tier","sort"].forEach(k=>$(k).addEventListener("change",e=>{st[k]=e.target.value;render()}));
 render();
