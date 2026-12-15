@@ -89,6 +89,8 @@ button,input,select{font:inherit}
 .count{font-size:14px;color:var(--soft);margin-left:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .chips[hidden]{display:none}
+.contact{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.kv dd{overflow-wrap:anywhere}.kv a{color:inherit;text-decoration:underline}
 .views{display:flex;gap:6px;width:100%;margin-bottom:4px}
 .view{height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 20px;cursor:pointer;font:800 20px/1 "Barlow Condensed",sans-serif}
 .view span{opacity:.6;font-weight:600;margin-left:4px}
@@ -183,7 +185,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 document.getElementById("rubt").innerHTML=LBL.map((l,k)=>`<tr><td>${l}</td><td>x${W[k]}</td><td>${RUB[k][0]}</td><td>${RUB[k][1]}</td><td>${RUB[k][2]}</td></tr>`).join("");
 function init(DATA){
 const P=DATA.applicants.map((r,i)=>{const sc=r.sc;const score=sc?sc.reduce((a,v,j)=>a+v*W[j],0):null;const tier=score==null?"Not scored":score>=22?"A - Interview":score>=18?"B - Maybe":"C - Pass";
-return{i,n:r.n,t:TC[r.t]?r.t:"Undecided",v:r.v,s:r.s||"Not listed",y:r.y||"Not listed",m:r.m||"Not listed",sc,score,tier,p:r.p||"None listed",pl:r.links||[],x:r.x||"",reel:r.reel,c:r.c,how:r.how,flags:r.flags||[],photo:r.photo||null}});
+return{i,n:r.n,t:TC[r.t]?r.t:"Undecided",v:r.v,s:r.s||"Not listed",y:r.y||"Not listed",m:r.m||"Not listed",sc,score,tier,p:r.p||"None listed",pl:r.links||[],x:r.x||"",reel:r.reel,em:r.em||"",ph:r.ph||"",how:r.how,flags:r.flags||[],photo:r.photo||null}});
 $("upd").textContent=DATA.updated||"";
 const tierCls=t=>"t-"+t[0], viaCls=v=>v==="Handshake"?"v-H":v==="Both"?"v-B":v==="Website form"?"v-W":"v-E", viaTxt=v=>v==="Email (traditional)"?"Email":v==="Website form"?"Website":v;
 const ini=n=>n.split(/\s+/).map(w=>w[0]).filter(Boolean).slice(0,2).join("").toUpperCase();
@@ -208,7 +210,7 @@ function render(){
   $("v-interns").innerHTML=`Interns<span>${P.filter(p=>!isB(p)).length}</span>`;$("v-broadcast").innerHTML=`Broadcast<span>${P.filter(isB).length}</span>`;
   document.querySelectorAll(".view").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===st.view));
   $("tracks").hidden=st.view==="broadcast";
-  let L=PL.filter(p=>(!st.via||p.v===st.via)&&(!st.tier||p.tier===st.tier)&&(st.view==="broadcast"||!st.tracks.size||st.tracks.has(p.t))&&(!q||[p.n,p.s,p.m,p.x,p.p,p.t].join(" ").toLowerCase().includes(q)));
+  let L=PL.filter(p=>(!st.via||p.v===st.via)&&(!st.tier||p.tier===st.tier)&&(st.view==="broadcast"||!st.tracks.size||st.tracks.has(p.t))&&(!q||[p.n,p.s,p.m,p.x,p.p,p.t,p.em,p.ph,p.ph.replace(/\D/g,"")].join(" ").toLowerCase().includes(q)));
   L.sort(st.sort==="name"?(a,b)=>a.n.localeCompare(b.n):st.sort==="track"?(a,b)=>a.t.localeCompare(b.t)||(b.score??-1)-(a.score??-1):(a,b)=>(b.score??-1)-(a.score??-1)||a.n.localeCompare(b.n));
   $("count").textContent=`Showing ${L.length} of ${PL.length}`;
   $("grid").innerHTML=L.length?L.map(p=>`<button class="card" type="button" data-i="${p.i}" style="--tc:${TC[p.t]}">
@@ -216,6 +218,7 @@ function render(){
     <div class="cbody">
       <h3 class="name">${esc(p.n)}</h3>
       <p class="school">${esc(p.s)}${p.y!=="Not listed"?" · "+esc(p.y):""}</p>
+      <p class="contact">${p.em?esc(p.em.split(", ")[0]):"No email listed"}<br>${p.ph?esc(p.ph):"No phone listed"}</p>
       <div class="tags"><span class="tag ${tierCls(p.tier)}">${esc(p.tier)}</span><span class="tag ${viaCls(p.v)}">${esc(viaTxt(p.v))}</span>${p.reel?'<span class="tag v-B">Reel</span>':""}${p.flags.map(f=>`<span class="tag flag">${esc(f)}</span>`).join("")}</div>
       <p class="exp">${esc(p.x)}</p>
       ${p.sc?`<div class="mini" aria-hidden="true">${p.sc.map(v=>`<i style="--w:${v/3*100}%"></i>`).join("")}</div>`:""}
@@ -230,7 +233,7 @@ function open(i){
   d.innerHTML=`<div class="dh">${av(p,"av big")}<div style="flex:1"><h2 id="dname">${esc(p.n)}</h2><p>${esc(p.t)} · ${esc(p.tier)}${p.score!=null?" · "+p.score+" of 30":""}</p></div><button class="x" type="button" aria-label="Close">×</button></div>
   <div class="db">
     <div class="tags"><span class="tag ${viaCls(p.v)}">Applied via ${esc(p.v)}</span>${p.flags.map(f=>`<span class="tag flag">${esc(f)}</span>`).join("")}</div>
-    <dl class="kv"><dt>School</dt><dd>${esc(p.s)}</dd><dt>Year</dt><dd>${esc(p.y)}</dd><dt>Major</dt><dd>${esc(p.m)}</dd>${p.c?`<dt>Contact</dt><dd>${esc(p.c)}</dd>`:""}${p.how?`<dt>How they came in</dt><dd>${esc(p.how)}</dd>`:""}</dl>
+    <dl class="kv"><dt>Email</dt><dd>${p.em?p.em.split(", ").map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join("<br>"):"Not listed. Message through Handshake"}</dd><dt>Phone</dt><dd>${p.ph?`<a href="tel:${esc((p.ph[0]==="+"?"+":"+1")+p.ph.replace(/\D/g,""))}">${esc(p.ph)}</a>`:"Not listed"}</dd><dt>School</dt><dd>${esc(p.s)}</dd><dt>Year</dt><dd>${esc(p.y)}</dd><dt>Major</dt><dd>${esc(p.m)}</dd>${p.how?`<dt>How they came in</dt><dd>${esc(p.how)}</dd>`:""}</dl>
     <div><h3>Experience</h3><p>${esc(p.x)}</p></div>
     <div><h3>Project to point to</h3><p>${esc(p.p)}</p></div>
     ${links.length?`<div><h3>Reel and links</h3><div class="links">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div></div>`:""}
